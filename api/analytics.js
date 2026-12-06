@@ -10,7 +10,7 @@ async function fetchEtsyAPI(endpoint, accessToken) {
     const response = await fetch(`https://openapi.etsy.com/v3${endpoint}`, {
       headers: { 
         'Authorization': `Bearer ${accessToken}`,
-        'x-api-key': process.env.ETSY_API_KEYSTRING
+        'x-api-key': `${process.env.ETSY_API_KEYSTRING}:${process.env.ETSY_SHARED_SECRET}` // Etsy requires keystring:shared_secret
       }
     });
     if (!response.ok) {

@@ -227,11 +227,16 @@ function App() {
   }
 
   async function startOAuth() {
-    const v = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+    // PKCE: Etsy needs a 43-128 char verifier and code_challenge = base64url(SHA-256(verifier)).
+    const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const v = b64url(crypto.getRandomValues(new Uint8Array(48)));
+    const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
     sessionStorage.setItem('pkce_v', v);
     const redirect = window.location.origin + window.location.pathname;
-    const scopes = 'listings_r listings_w transactions_r';
-    window.location.href = `https://www.etsy.com/oauth/connect?response_type=code&redirect_uri=${encodeURIComponent(redirect)}&scope=${encodeURIComponent(scopes)}&client_id=${ETSY_API_KEY}&state=auth&code_challenge=${v}&code_challenge_method=S256`;
+    const scopes = 'listings_r listings_w shops_r transactions_r';
+    let clientId = ETSY_API_KEY;
+    try { const c = await fetch('/api/etsy/config').then(r => r.json()); if (c.clientId) clientId = c.clientId; } catch (e) {}
+    window.location.href = `https://www.etsy.com/oauth/connect?response_type=code&redirect_uri=${encodeURIComponent(redirect)}&scope=${encodeURIComponent(scopes)}&client_id=${clientId}&state=auth&code_challenge=${challenge}&code_challenge_method=S256`;
   }
 
   useEffect(() => {
@@ -305,6 +310,7 @@ function App() {
             {t.charAt(0).toUpperCase() + t.slice(1)}
           </button>
         ))}
+        <a className="nav-tab" href="/studio" style={{ color: 'var(--etsy)', textDecoration: 'none' }}>AI Studio ✦</a>
       </nav>
 
       <div className="main">
