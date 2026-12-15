@@ -1,12 +1,7 @@
 {
-  "env": [
-    "ETSY_API_KEYSTRING",
-    "ETSY_SHARED_SECRET",
-    "ETSY_REDIRECT_URI"
-  ],
   "rewrites": [
-    { "source": "/api/:path*", "destination": "/api/:path*" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/studio", "destination": "/studio.html" },
+    { "source": "/((?!api/|studio/|studio\\.html).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
@@ -14,28 +9,19 @@
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "X-XSS-Protection", "value": "1; mode=block" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
       ]
     },
     {
-      "source": "/index.html",
+      "source": "/(index|studio).html",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
-        { "key": "Pragma", "value": "no-cache" },
-        { "key": "Expires", "value": "0" }
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
       ]
     },
     {
-      "source": "/api/auth",
+      "source": "/api/(auth|studio/.*|etsy/.*|token)",
       "headers": [
-        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate, proxy-revalidate" }
-      ]
-    },
-    {
-      "source": "/api/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "max-age=300" }
+        { "key": "Cache-Control", "value": "no-store" }
       ]
     }
   ],
@@ -43,8 +29,10 @@
     "api/**/*.js": {
       "memory": 1024,
       "maxDuration": 30
+    },
+    "api/studio/generate.js": {
+      "memory": 1024,
+      "maxDuration": 120
     }
-  },
-  "buildCommand": "echo 'Static build - no build step required'"
+  }
 }
-
