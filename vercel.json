@@ -1,5 +1,7 @@
 {
   "rewrites": [
+    { "source": "/robots.txt", "destination": "/api/robots" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/studio", "destination": "/studio.html" },
     { "source": "/((?!api/|studio/|studio\\.html).*)", "destination": "/index.html" }
   ],
