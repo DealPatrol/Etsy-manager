@@ -26,13 +26,13 @@
     }
   ],
   "functions": {
-    "api/**/*.js": {
-      "memory": 1024,
-      "maxDuration": 30
-    },
     "api/studio/generate.js": {
       "memory": 1024,
       "maxDuration": 120
+    },
+    "api/**/*.js": {
+      "memory": 1024,
+      "maxDuration": 30
     }
   }
 }
